@@ -2,11 +2,12 @@ package com.kenzie.appserver.repositories.model;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBAttribute;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBHashKey;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBRangeKey;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTable;
 
+/** DynamoDB row for the Patients table. Dates are stored as ISO-8601 strings. */
 @DynamoDBTable(tableName = "Patients")
 public class PatientRecord {
+
     private String patientId;
     private String name;
     private String dob;
@@ -40,7 +41,7 @@ public class PatientRecord {
     }
 
     @DynamoDBAttribute(attributeName = "Insurance")
-    public String isInsurance() {
+    public String getInsurance() {
         return insurance;
     }
 

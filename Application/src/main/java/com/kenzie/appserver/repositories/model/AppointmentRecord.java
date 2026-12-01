@@ -2,21 +2,23 @@ package com.kenzie.appserver.repositories.model;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBAttribute;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBHashKey;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBRangeKey;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTable;
 
+/**
+ * DynamoDB row for the Appointments table.
+ * The hash key is the patient id, so each patient has at most one open appointment.
+ * Dates are stored as ISO-8601 strings (YYYY-MM-DD).
+ */
 @DynamoDBTable(tableName = "Appointments")
 public class AppointmentRecord {
 
     private String patientId;
-
     private String doctorId;
-
     private String date;
-
     private String appointmentDescription;
 
-    @DynamoDBHashKey(attributeName = "patientId")
+    // Matches the key name in Application/src/main/Appointment.yaml.
+    @DynamoDBHashKey(attributeName = "PatientId")
     public String getPatientId() {
         return patientId;
     }
@@ -25,7 +27,6 @@ public class AppointmentRecord {
         this.patientId = patientId;
     }
 
-//    @DynamoDBHashKey(attributeName = "doctorId")
     @DynamoDBAttribute(attributeName = "doctorId")
     public String getDoctorId() {
         return doctorId;
@@ -53,4 +54,3 @@ public class AppointmentRecord {
         this.appointmentDescription = appointmentDescription;
     }
 }
-

@@ -2,47 +2,19 @@ package com.kenzie.appserver.controller.model;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.kenzie.appserver.service.model.Doctor;
 
+import java.time.LocalDate;
+
+/** JSON shape of a doctor. Keeps the original "isActive" field name used by the web pages. */
 @JsonInclude(JsonInclude.Include.NON_NULL)
-public class DoctorResponse {
-        @JsonProperty("doctorId")
-        private String doctorId;
-        @JsonProperty("name")
-        private String name;
-        @JsonProperty("dob")
-        private  String dob;
-        @JsonProperty("isActive")
-        private boolean isActive;
+public record DoctorResponse(
+        String doctorId,
+        String name,
+        LocalDate dob,
+        @JsonProperty("isActive") boolean isActive) {
 
-        public String getDoctorId() {
-            return doctorId;
-        }
-
-        public String getName() {
-            return name;
-        }
-
-        public boolean isActive(){
-            return this.isActive;
-        }
-
-        public String getDob(){
-            return this.dob;
-        }
-        public void setActive(boolean isActive){
-            this.isActive = isActive;
-        }
-        public void setName(String name) {
-        this.name = name;
+    public static DoctorResponse from(Doctor doctor) {
+        return new DoctorResponse(doctor.doctorId(), doctor.name(), doctor.dob(), doctor.active());
     }
-
-        public void setDoctorId(String doctorId){
-            this.doctorId = doctorId;
-        }
-        public void setDob(String dob){
-            this.dob = dob;
-        }
-
-    }
-
-
+}

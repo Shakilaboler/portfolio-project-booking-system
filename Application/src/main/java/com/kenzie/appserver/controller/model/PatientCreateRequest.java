@@ -1,56 +1,18 @@
 package com.kenzie.appserver.controller.model;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
+import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.Size;
 
-import javax.validation.constraints.NotEmpty;
+/** Body for POST /patient. The server creates the id. */
+public record PatientCreateRequest(
+        @NotBlank(message = "name is required.")
+        @Size(max = 100, message = "name must be 100 characters or fewer.")
+        String name,
 
-public class PatientCreateRequest {
+        @NotBlank(message = "dob is required.")
+        String dob,
 
-//    @NotEmpty
-//    @JsonProperty("patientId")
-//    private String patientId;
-
-    @NotEmpty
-    @JsonProperty("name")
-    private String name;
-
-    @NotEmpty
-    @JsonProperty("dob")
-    private String dob;
-
-    @NotEmpty
-    @JsonProperty("insurance")
-    private String insurance;
-
-//    public String getPatientId() {
-//        return patientId;
-//    }
-//
-//    public void setPatientId(String patientId) {
-//        this.patientId = patientId;
-//    }
-
-    public String getName() {
-        return name;
-    }
-
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    public String getDob() {
-        return dob;
-    }
-
-    public void setDob(String dob) {
-        this.dob = dob;
-    }
-
-    public String isInsurance() {
-        return insurance;
-    }
-
-    public void setInsurance(String insurance) {
-        this.insurance = insurance;
-    }
+        @NotBlank(message = "insurance is required.")
+        @Size(max = 100, message = "insurance must be 100 characters or fewer.")
+        String insurance) {
 }

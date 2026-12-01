@@ -1,56 +1,22 @@
 package com.kenzie.appserver.controller.model;
 
-import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import javax.validation.constraints.NotEmpty;
-import java.time.LocalDate;
 
-public class DoctorUpdateRequest {
+import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.Size;
 
-    @NotEmpty
-    @JsonProperty("doctorId")
-    private String doctorId;
+/** Body for PUT /doctor. Leave isActive out to keep the current value. */
+public record DoctorUpdateRequest(
+        @NotBlank(message = "doctorId is required.")
+        String doctorId,
 
-    @NotEmpty
-    @JsonProperty("name")
-    private String name;
+        @NotBlank(message = "name is required.")
+        @Size(max = 100, message = "name must be 100 characters or fewer.")
+        String name,
 
-    @JsonProperty("dob")
-    private String dob;
+        @NotBlank(message = "dob is required.")
+        String dob,
 
-
-    @JsonProperty("isActive")
-    private boolean isActive;
-
-    public String getDoctorId() {
-        return doctorId;
-    }
-
-    public void setDoctorId(String doctorId) {
-        this.doctorId = doctorId;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    public String getDob() {
-        return dob;
-    }
-
-    public void setDob(String dob) {
-        this.dob = dob;
-    }
-
-    public boolean isActive() {
-        return isActive;
-    }
-
-    public void setActive(boolean active) {
-        isActive = active;
-    }
+        @JsonProperty("isActive")
+        Boolean isActive) {
 }

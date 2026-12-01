@@ -31,3 +31,10 @@ invoke/*.json
 /Solution/out.yml
 /Solution/bucket-name.txt
 /Application/out.yml
+
+# Build output and OS files
+bin/
+out/
+.DS_Store
+*.log
+annotation-generated-src/

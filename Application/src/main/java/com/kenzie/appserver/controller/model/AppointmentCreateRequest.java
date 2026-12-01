@@ -1,53 +1,19 @@
 package com.kenzie.appserver.controller.model;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
+import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.Size;
 
-import javax.validation.constraints.NotEmpty;
+/** Body for POST /appointment. */
+public record AppointmentCreateRequest(
+        @NotBlank(message = "patientId is required.")
+        String patientId,
 
-public class AppointmentCreateRequest {
+        @NotBlank(message = "doctorId is required.")
+        String doctorId,
 
-    @NotEmpty
-    @JsonProperty("patientId")
-    private String patientId;
+        @NotBlank(message = "date is required.")
+        String date,
 
-    @JsonProperty("doctorId")
-    private String doctorId;
-
-    @JsonProperty("date")
-    private String date;
-
-    @JsonProperty("appointmentDescription")
-    private String appointmentDescription;
-
-    public String getPatientId() {
-        return patientId;
-    }
-
-    public void setPatientId(String patientId) {
-        this.patientId = patientId;
-    }
-
-    public String getDoctorId() {
-        return doctorId;
-    }
-
-    public void setDoctorId(String doctorId) {
-        this.doctorId = doctorId;
-    }
-
-    public String getDate() {
-        return date;
-    }
-
-    public void setDate(String date) {
-        this.date = date;
-    }
-
-    public String getAppointmentDescription() {
-        return appointmentDescription;
-    }
-
-    public void setAppointmentDescription(String appointmentDescription) {
-        this.appointmentDescription = appointmentDescription;
-    }
+        @Size(max = 500, message = "appointmentDescription must be 500 characters or fewer.")
+        String appointmentDescription) {
 }
