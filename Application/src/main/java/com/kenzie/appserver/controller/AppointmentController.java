@@ -5,67 +5,61 @@ import com.kenzie.appserver.controller.model.AppointmentResponse;
 import com.kenzie.appserver.service.AppointmentService;
 import com.kenzie.appserver.service.model.Appointment;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
+import javax.validation.Valid;
 import java.net.URI;
 import java.util.List;
-import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/appointment")
 public class AppointmentController {
 
-    private AppointmentService appointmentService;
+    private final AppointmentService appointmentService;
 
     AppointmentController(AppointmentService appointmentService) {
         this.appointmentService = appointmentService;
     }
 
     @GetMapping("/{patientId}")
-    public ResponseEntity<AppointmentResponse> getAppointment(@PathVariable("patientId") String patientId) {
-
-        Appointment appointment = appointmentService.findByPatientId(patientId);
-        if (appointment == null) {
-            return ResponseEntity.notFound().build();
-        }
-
-        return ResponseEntity.ok(appointmentToResponse(appointment));
+    public ResponseEntity<AppointmentResponse> getAppointment(@PathVariable String patientId) {
+        return appointmentService.findByPatientId(patientId)
+                .map(AppointmentResponse::from)
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
     }
 
     @GetMapping("/all")
-    public ResponseEntity<List<AppointmentResponse>> getAppointment() {
+    public ResponseEntity<List<AppointmentResponse>> getAllAppointments() {
+        return ResponseEntity.ok(toResponses(appointmentService.findAll()));
+    }
 
-        List<Appointment> appointments = appointmentService.findAll();
-
-        List<AppointmentResponse> responses = appointments.stream().map(appointment -> appointmentToResponse(appointment)).collect(Collectors.toList());
-
-        return ResponseEntity.ok(responses);
+    @GetMapping("/doctor/{doctorId}")
+    public ResponseEntity<List<AppointmentResponse>> getAppointmentsForDoctor(@PathVariable String doctorId) {
+        return ResponseEntity.ok(toResponses(appointmentService.findByDoctorId(doctorId)));
     }
 
     @PostMapping
-    public ResponseEntity<AppointmentResponse> addNewAppointment(@RequestBody AppointmentCreateRequest appointmentCreateRequest) {
-        Appointment appointment = new Appointment(
-                appointmentCreateRequest.getPatientId(),
-                appointmentCreateRequest.getDoctorId(),
-                appointmentCreateRequest.getDate(),
-                appointmentCreateRequest.getAppointmentDescription());
-
-        appointmentService.addNewAppointment(appointment);
-        AppointmentResponse appointmentResponse = new AppointmentResponse();
-        appointmentResponse.setPatientId(appointment.getPatientId());
-        appointmentResponse.setDoctorId(appointment.getDoctorId());
-        appointmentResponse.setDate(appointment.getDate());
-        appointmentResponse.setAppointmentDescription(appointment.getAppointmentDescription());
-
-        return ResponseEntity.created(URI.create("/appointment/" + appointmentResponse.getPatientId())).body(appointmentResponse);
+    public ResponseEntity<AppointmentResponse> addNewAppointment(@Valid @RequestBody AppointmentCreateRequest request) {
+        Appointment appointment = appointmentService.addNewAppointment(
+                request.patientId(), request.doctorId(), request.date(), request.appointmentDescription());
+        return ResponseEntity.created(URI.create("/appointment/" + appointment.patientId()))
+                .body(AppointmentResponse.from(appointment));
     }
 
-    private AppointmentResponse appointmentToResponse(Appointment appointment) {
-        AppointmentResponse appointmentResponse = new AppointmentResponse();
-        appointmentResponse.setPatientId(appointment.getPatientId());
-        appointmentResponse.setDoctorId(appointment.getDoctorId());
-        appointmentResponse.setDate(appointment.getDate());
-        appointmentResponse.setAppointmentDescription(appointment.getAppointmentDescription());
-        return appointmentResponse;
+    @DeleteMapping("/{patientId}")
+    public ResponseEntity<Void> cancelAppointment(@PathVariable String patientId) {
+        appointmentService.cancelAppointment(patientId);
+        return ResponseEntity.noContent().build();
+    }
+
+    private static List<AppointmentResponse> toResponses(List<Appointment> appointments) {
+        return appointments.stream().map(AppointmentResponse::from).toList();
     }
 }

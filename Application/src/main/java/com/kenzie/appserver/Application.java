@@ -2,11 +2,11 @@ package com.kenzie.appserver;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
-import org.springframework.cache.annotation.EnableCaching;
-import org.springframework.scheduling.annotation.EnableScheduling;
 
-@EnableCaching
-@EnableScheduling
+/**
+ * Hustle Hospital booking service.
+ * Stores doctors, patients and appointments in DynamoDB and serves them over REST.
+ */
 @SpringBootApplication
 public class Application {
     public static void main(String[] args) {

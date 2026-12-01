@@ -6,17 +6,23 @@ import com.kenzie.appserver.controller.model.DoctorUpdateRequest;
 import com.kenzie.appserver.service.DoctorService;
 import com.kenzie.appserver.service.model.Doctor;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
+import javax.validation.Valid;
 import java.net.URI;
 import java.util.List;
-import java.util.UUID;
-import java.util.stream.Collectors;
-
 
 @RestController
 @RequestMapping("/doctor")
 public class DoctorController {
+
     private final DoctorService doctorService;
 
     DoctorController(DoctorService doctorService) {
@@ -24,71 +30,35 @@ public class DoctorController {
     }
 
     @GetMapping("/{doctorId}")
-    public ResponseEntity<DoctorResponse> getDoctor(@PathVariable("doctorId") String doctorId) {
-
-        Doctor doctor = doctorService.findById(doctorId);
-        if (doctor == null) {
-            return ResponseEntity.notFound().build();
-        }
-        DoctorResponse doctorResponse = new DoctorResponse();
-        doctorResponse.setDoctorId(doctor.getDoctorId());
-        doctorResponse.setName(doctor.getName());
-        doctorResponse.setDob(doctor.getDob());
-        doctorResponse.setActive(doctor.isActive());
-        return ResponseEntity.ok(doctorResponse);
+    public ResponseEntity<DoctorResponse> getDoctor(@PathVariable String doctorId) {
+        return doctorService.findById(doctorId)
+                .map(DoctorResponse::from)
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
     }
 
     @GetMapping("/all")
-    public ResponseEntity<List<DoctorResponse>> getAllDoctors(){
-        List<Doctor> doctors = doctorService.findAll();
-        List<DoctorResponse> responses = doctors.stream().map(doctor -> createDoctorResponse(doctor)).collect(Collectors.toList());
-
-        //I think we have to create a URI before we are able to get from it
-        return ResponseEntity.created(URI.create("doctor/all")).body(responses);
-
+    public ResponseEntity<List<DoctorResponse>> getAllDoctors() {
+        return ResponseEntity.ok(doctorService.findAll().stream().map(DoctorResponse::from).toList());
     }
 
     @PostMapping
-    public ResponseEntity<DoctorResponse> addNewDoctor(@RequestBody DoctorCreateRequest doctorCreateRequest) {
-        Doctor doctor = new Doctor(
-                doctorCreateRequest.getName(),
-                doctorCreateRequest.getDob()
-                );
-        doctorService.addNewDoctor(doctor);
-        DoctorResponse doctorResponse = new DoctorResponse();
-        doctorResponse.setDoctorId(doctor.getDoctorId());
-        doctorResponse.setName(doctor.getName());
-        doctorResponse.setDob(doctor.getDob());
-        doctorResponse.setActive(doctor.isActive());
-        //Creates the endpoint
-        return ResponseEntity.created(URI.create("/doctor/" + doctorResponse.getDoctorId())).body(doctorResponse);
+    public ResponseEntity<DoctorResponse> addNewDoctor(@Valid @RequestBody DoctorCreateRequest request) {
+        Doctor doctor = doctorService.addNewDoctor(request.name(), request.dob());
+        return ResponseEntity.created(URI.create("/doctor/" + doctor.doctorId()))
+                .body(DoctorResponse.from(doctor));
     }
 
     @PutMapping
-    public ResponseEntity<DoctorResponse> updateDoctor(@RequestBody DoctorUpdateRequest doctorUpdateRequest) {
-       Doctor oldDoctor = doctorService.findById(doctorUpdateRequest.getDoctorId());
-        oldDoctor.setName(doctorUpdateRequest.getName());
-        oldDoctor.setDob(doctorUpdateRequest.getDob());
-        //Doctor doctor = new Doctor(doctorUpdateRequest.getName(), doctorUpdateRequest.getDob(), doctorUpdateRequest.getDoctorId(), doctorUpdateRequest.isActive());
-        doctorService.updateDoctor(oldDoctor);
-        DoctorResponse doctorResponse = createDoctorResponse(oldDoctor);
-        return ResponseEntity.ok(doctorResponse);
-    }
-    @DeleteMapping("/{doctorId}")
-    public ResponseEntity removeDoctor(@PathVariable("doctorId") String doctorId){
-        if(doctorService.findById(doctorId) == null){
-            return ResponseEntity.badRequest().build();
-        }
-        doctorService.removeDoctor(doctorService.findById(doctorId));
-        return ResponseEntity.noContent().build();
+    public ResponseEntity<DoctorResponse> updateDoctor(@Valid @RequestBody DoctorUpdateRequest request) {
+        Doctor doctor = doctorService.updateDoctor(
+                request.doctorId(), request.name(), request.dob(), request.isActive());
+        return ResponseEntity.ok(DoctorResponse.from(doctor));
     }
 
-    private DoctorResponse createDoctorResponse(Doctor doctor) {
-        DoctorResponse doctorResponse = new DoctorResponse();
-        doctorResponse.setActive(doctor.isActive());
-        doctorResponse.setDob(doctor.getDob());
-        doctorResponse.setDoctorId(doctor.getDoctorId());
-        doctorResponse.setName(doctor.getName());
-        return doctorResponse;
+    @DeleteMapping("/{doctorId}")
+    public ResponseEntity<Void> removeDoctor(@PathVariable String doctorId) {
+        doctorService.removeDoctor(doctorId);
+        return ResponseEntity.noContent().build();
     }
 }

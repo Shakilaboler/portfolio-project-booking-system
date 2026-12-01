@@ -1,7 +1,10 @@
 plugins {
-    id("com.github.node-gradle.node") version "3.2.1"
+    id 'com.github.node-gradle.node' version '7.1.0'
 }
 
-yarn_build {
-    dependsOn("yarn_install")
+// Uses the Node and Yarn already installed on your machine.
+node {
+    download = false
 }
+
+tasks.getByName('yarn_build').dependsOn('yarn_install')
